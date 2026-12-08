@@ -1,2 +1,2 @@
 # Engineering state
-v0.1.0: local chat, not a free-form LLM agent. No external API calls. Next: chart contracts and evidence-linked analysis tools; run real trace ingestion tests before model integration.
+v0.1.0 development: ten local unit tests passed. Typed Analyst supports comparison, heatmap (coverage counts, missing is null), hypotheses and single-run timeline. Opt-in model selector is mocked and constrained to read-only operations; only user questions and variant labels are sent externally. CLI returns JSON rather than rendered interactive charts. CI pinned to profiler coverage fix. Next: MCP read-only interface and real provider smoke test with approved credentials.

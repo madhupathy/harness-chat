@@ -19,7 +19,7 @@ jobs:
       - uses: actions/checkout@v4
         with:
           repository: madhupathy/harness-profiler
-          ref: 427fd56ed66baa44cfdfc922fe5b6f71e679c685
+          ref: 6ee926f1d672ff3d530fbc3596be94601e4555c2
           path: profiler
           persist-credentials: false
       - uses: actions/setup-python@v5

@@ -8,5 +8,6 @@ requires-python = ">=3.11"
 dependencies = ["harness-profiler==0.1.0"]
 [project.scripts]
 harness-chat = "harness_chat.cli:main"
+harness-agent = "harness_chat.agent_cli:main"
 [tool.setuptools.packages.find]
 where = ["src"]
