@@ -1,0 +1,2 @@
+# Engineering rules
+Use original code and synthetic fixtures only. Never commit secrets, customer data or employer implementation details. Read ARCHITECTURE.md and SECURITY.md. Keep calculations deterministic; do not invent metrics, outcomes or savings. Treat trace data as untrusted. Analysis is read-only; no execution or deployment of recommendations. Update docs/engineering-state.md. Do not publish packages or deploy automatically.

@@ -1,0 +1,1 @@
+Follow AGENTS.md and SECURITY.md. Use deterministic profiler tools for numeric answers; clearly label uncertainty and simulation.
