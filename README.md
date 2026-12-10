@@ -2,10 +2,10 @@
 
 **Benchmark, diagnose and evolve agent harnesses without retraining the model.**
 
-Harness Lab is a chat-first, framework-independent agent efficiency research project with a reference runtime. This branch consolidates all four original repositories into one Python distribution. The old repositories are preserved; this migration is a review candidate, not yet merged or production-ready.
+Harness Lab is a chat-first, framework-independent agent efficiency research project with a reference runtime. The main branch consolidates all four original repositories into one Python distribution and is the canonical development baseline. The old repositories are preserved. The integrated suite and deployment remain unverified; this is not production-ready.
 
 ## Start locally (no API keys or database)
-Clone this repository at feature/monorepo. From its root:
+Clone this repository (main branch). From its root:
 ```sh
 python -m venv .venv
 # Windows PowerShell: .venv\Scripts\Activate.ps1
