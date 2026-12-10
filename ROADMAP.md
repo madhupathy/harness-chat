@@ -1,5 +1,12 @@
 # Roadmap
-- [x] Local CLI, deterministic comparison, timing heatmap, recommendations.
-- [x] Typed read-only analysis tools, evidence run IDs, chart-ready heatmap and timeline JSON, opt-in model routing.
-- [ ] Live provider compatibility, richer follow-ups and grounded narrative generation.
-- [ ] Render charts inside MCP-compatible chat clients; scope authorization and tenant isolation.
+- [x] Original modules: profiler, bounded reference runtime, paired benchmarks, typed local chat.
+- [x] Portal MVP and six public synthetic development tasks committed on feature branches.
+- [x] Consolidation candidate: one distribution, one install, one deployment configuration; integration validation pending.
+- [ ] Validate unified test suite, packaging, local browser and Docker; resolve migration issues before merge.
+- [ ] Improve trace coverage, precise phase/critical-path attribution and evidence-backed recommendations.
+- [ ] Add local connector and versioned benchmark manifests; expand realistic tasks with independent verifiers.
+- [ ] Freehand-inspired minimal prompt, scoped shell, working-memory edits and resource meter; validate with offline mocks first.
+- [ ] Meta-Harness-inspired one-change proposal, history and repeated trials; quality/safety gates and held-out validation.
+- [ ] Real model trials only with approved spending; no automatic paid inference.
+- [ ] Authentication, scoped project history, opt-in Neon and Railway deployment, isolated runner.
+- [ ] Open-source license, ownership review, public reproducible benchmark and optional leaderboard.

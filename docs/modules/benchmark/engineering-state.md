@@ -1,0 +1,2 @@
+# Engineering state
+v0.1.0 development: eight local unit tests passed. End-to-end scripted runtime experiment produced 72 measured executions, 36 matched pairs, all arithmetic outcomes verified. Average model-interface turns 8.5 versus 2; tool invocations 7.5 versus 1. Token and cost metrics unavailable. Local checkpoint persistence dominated measured time; this demonstrates profiler attribution, not general model performance. CI pins the sibling runtime and profiler commits. Next: actual sandboxed model experiments, manifest identity and repeated-trial uncertainty.

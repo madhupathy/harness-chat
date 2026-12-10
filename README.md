@@ -1,14 +1,49 @@
-# Harness Chat
-Chat-first interface for Harness Lab. Local deterministic question routing, timing heatmaps and optimization hypotheses. No LLM or external data transfer in this release.
+# Harness Lab
 
-Clone harness-profiler alongside this repository, then `python -m pip install -e ../harness-profiler -e .`. Run `harness-chat runs.jsonl --ask "show timing heatmap"`. Use synthetic or approved content-free records only. Experimental; no production support.
+**Benchmark, diagnose and evolve agent harnesses without retraining the model.**
 
-## Typed analysis agent
+Harness Lab is a chat-first, framework-independent agent efficiency research project with a reference runtime. This branch consolidates all four original repositories into one Python distribution. The old repositories are preserved; this migration is a review candidate, not yet merged or production-ready.
+
+## Start locally (no API keys or database)
+Clone this repository at feature/monorepo. From its root:
 ```sh
-harness-agent runs.jsonl --baseline structured --candidate batched --action heatmap
-harness-agent runs.jsonl --baseline structured --candidate batched --action recommend
+python -m venv .venv
+# Windows PowerShell: .venv\Scripts\Activate.ps1
+# macOS/Linux: source .venv/bin/activate
+python -m pip install -e .
+harness-portal
 ```
-Returns chart-ready JSON and evidence run IDs, with missing-phase coverage. For model-routed questions configure HARNESS_MODEL_URL (OpenAI-compatible base URL), HARNESS_MODEL_NAME and optionally HARNESS_MODEL_API_KEY, then run with --llm --ask "where is the bottleneck?". The model selects an allowlisted analysis action; deterministic code computes results. No raw traces are sent, but questions and variant labels are sent to the configured provider. Opt in only with approved data. Provider integration is mocked, not live-validated. No arbitrary code execution or visualization UI.
+Open http://127.0.0.1:8000. Browser demo data is synthetic. The portal uses deterministic question routing, not live LLM chat. Uploads are disabled by default; only use HARNESS_ALLOW_UPLOADS=1 on trusted localhost for approved content-free records.
 
-## Browser portal
-Run `harness-portal` after installing the sibling profiler and this package. Open http://127.0.0.1:8000. Synthetic demo requires no key. For approved local normalized JSONL only, set `HARNESS_ALLOW_UPLOADS=1` before starting. No public uploads, authentication, live LLM or agent execution yet. Dockerfile and railway.json prepare the demo for deployment; see docs/portal-plan.md.
+```sh
+harness-runtime-benchmark --output runtime-runs.jsonl
+harness-profiler runtime-runs.jsonl --baseline structured --candidate batched
+harness-agent runtime-runs.jsonl --baseline structured --candidate batched --action heatmap
+harnessbench --manifest
+python -m unittest discover -s tests -v
+```
+The runtime benchmark uses scripted model behavior, not a Bash or real-model benchmark. No paid inference needed. CI is manual by default for cost control; verify local tests before merging.
+
+## Modules
+| Python module | Responsibility |
+| --- | --- |
+| harness_profiler | Versioned trace records, offline OTLP/Langfuse ingestion, matched comparisons, timing and descriptive gates |
+| harness_runtime | Model adapter, package manifests, bounded loop, scoped tools, local checkpoints, local DAG supervisor, experimental Docker sandbox |
+| harness_benchmark | Repeated paired experiments, synthetic task packs, artifact verification |
+| harness_chat | Read-only analyst, CLI, chart payloads and browser portal |
+
+## Documentation
+- [Architecture and sequences](ARCHITECTURE.md)
+- [Roadmap](ROADMAP.md)
+- [Security](SECURITY.md)
+- [Research and experiment protocol](docs/research.md)
+- [Daily development process](AGENTS.md)
+- [Engineering state](docs/engineering-state.md)
+- [Migration provenance](docs/migration.md)
+- [Benchmark protocol](docs/modules/benchmark/public-benchmark.md)
+- [Original portal plan](docs/portal-plan.md)
+
+## Deployment
+Dockerfile and railway.json are included for a future synthetic public demo. No Neon database is needed yet. No infrastructure has been provisioned. No private user traces, credentials or paid model endpoints are enabled. Auth, isolation, live integration and Docker validation remain pending.
+
+No license has been selected; review ownership, employer IP and dependency obligations before granting an open-source license or publishing packages. Public source visibility alone does not grant redistribution rights.

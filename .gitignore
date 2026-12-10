@@ -6,4 +6,6 @@ __pycache__/
 .env.*
 dist/
 build/
+checkpoints/
+*.jsonl
 .pytest_cache/

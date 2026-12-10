@@ -1,0 +1,2 @@
+# Engineering rules
+Use only original code and synthetic fixtures. Never commit secrets, prompts, customer data or employer implementation details. Read ARCHITECTURE.md and SECURITY.md. Preserve failed trials, verify outcomes independently, control environment versions, report missing data and uncertainty. Never present scripted data as a model benchmark. Update docs/engineering-state.md; do not publish packages or deploy automatically.

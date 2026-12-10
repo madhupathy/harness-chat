@@ -1,31 +1,20 @@
-name: Unit tests
+name: Unified tests (manual)
 on:
-  push:
-  pull_request:
+  workflow_dispatch:
 permissions:
   contents: read
 jobs:
   tests:
     runs-on: ubuntu-latest
     timeout-minutes: 10
-    strategy:
-      matrix:
-        python: ["3.11", "3.13"]
     steps:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
-          path: project
-      - uses: actions/checkout@v4
-        with:
-          repository: madhupathy/harness-profiler
-          ref: 6ee926f1d672ff3d530fbc3596be94601e4555c2
-          path: profiler
-          persist-credentials: false
       - uses: actions/setup-python@v5
         with:
-          python-version: ${{ matrix.python }}
-      - name: Run unit tests without external model or telemetry credentials
+          python-version: "3.11"
+      - name: Run credential-free unified tests
         env:
-          PYTHONPATH: ${{ github.workspace }}/project/src:${{ github.workspace }}/profiler/src
-        run: python -m unittest discover -s project/tests -v
+          PYTHONPATH: src
+        run: python -m unittest discover -s tests -v

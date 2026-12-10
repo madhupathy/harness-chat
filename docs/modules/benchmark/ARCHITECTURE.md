@@ -1,0 +1,3 @@
+# Benchmark architecture
+Versioned task fixtures -> randomized variant order within each matched trial -> trusted execution adapter -> independent verifier -> normalized Run records -> profiler.
+Caller owns environment resets, deadlines, isolation, token and cost attribution, and safety evidence. The runner is sequential and in-process. Execution exceptions become failed runs; usage and safety evidence may be incomplete. The current numeric policy field counts reported violations only, not proof of safety. Real benchmarks require immutable environments, independent safety verification, repeated trials, preregistered margins and held-out tasks. No statistical non-inferiority claims.

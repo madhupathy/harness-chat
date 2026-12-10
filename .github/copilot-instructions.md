@@ -1,1 +1,1 @@
-Follow AGENTS.md and SECURITY.md. Use deterministic profiler tools for numeric answers; clearly label uncertainty and simulation.
+Follow root AGENTS.md and SECURITY.md. Keep all four modules in one distribution with one-way dependencies. Use only synthetic fixtures and deterministic offline tests unless explicitly approved. Update architecture and engineering-state with material changes.
