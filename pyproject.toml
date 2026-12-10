@@ -9,5 +9,9 @@ dependencies = ["harness-profiler==0.1.0"]
 [project.scripts]
 harness-chat = "harness_chat.cli:main"
 harness-agent = "harness_chat.agent_cli:main"
+harness-portal = "harness_chat.portal:main"
 [tool.setuptools.packages.find]
 where = ["src"]
+
+[tool.setuptools.package-data]
+harness_chat = ["web/*.html", "web/*.js", "web/*.css"]

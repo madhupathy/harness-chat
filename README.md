@@ -9,3 +9,6 @@ harness-agent runs.jsonl --baseline structured --candidate batched --action heat
 harness-agent runs.jsonl --baseline structured --candidate batched --action recommend
 ```
 Returns chart-ready JSON and evidence run IDs, with missing-phase coverage. For model-routed questions configure HARNESS_MODEL_URL (OpenAI-compatible base URL), HARNESS_MODEL_NAME and optionally HARNESS_MODEL_API_KEY, then run with --llm --ask "where is the bottleneck?". The model selects an allowlisted analysis action; deterministic code computes results. No raw traces are sent, but questions and variant labels are sent to the configured provider. Opt in only with approved data. Provider integration is mocked, not live-validated. No arbitrary code execution or visualization UI.
+
+## Browser portal
+Run `harness-portal` after installing the sibling profiler and this package. Open http://127.0.0.1:8000. Synthetic demo requires no key. For approved local normalized JSONL only, set `HARNESS_ALLOW_UPLOADS=1` before starting. No public uploads, authentication, live LLM or agent execution yet. Dockerfile and railway.json prepare the demo for deployment; see docs/portal-plan.md.
