@@ -19,6 +19,8 @@ class Outcome:
     output_tokens: int | None = None
     cost_usd: float | None = None
     policy_violations: int = 0
+    model_call_coverage: str = 'unknown'
+    tool_call_coverage: str = 'unknown'
 
 Execute = Callable[[Task], Outcome]
 Verify = Callable[[Task, Outcome], bool]
@@ -65,7 +67,9 @@ def experiment(tasks: list[Task], variants: Mapping[str, Execute], verify: Verif
                                 input_tokens=result.input_tokens if result else None,
                                 output_tokens=result.output_tokens if result else None,
                                 cost_usd=result.cost_usd if result else None,
-                                spans=list(result.spans) if result else []))
+                                spans=list(result.spans) if result else [],
+                                model_call_coverage=result.model_call_coverage if result else 'unknown',
+                                tool_call_coverage=result.tool_call_coverage if result else 'unknown'))
     return rows
 
 
@@ -81,13 +85,14 @@ def structured(task: Task) -> Outcome:
         a = (time.monotonic_ns() - start) / 1e6
         total += value
         spans.append(Span('tool', a, (time.monotonic_ns() - start) / 1e6, 'scripted-add'))
-    return Outcome(total, tuple(spans))
+    return Outcome(total, tuple(spans), model_call_coverage='complete', tool_call_coverage='complete')
 
 
 def batched(task: Task) -> Outcome:
     start = time.monotonic_ns()
     total = sum(task.payload)
-    return Outcome(total, (Span('tool', 0, (time.monotonic_ns() - start) / 1e6, 'scripted-batch'),))
+    return Outcome(total, (Span('tool', 0, (time.monotonic_ns() - start) / 1e6, 'scripted-batch'),),
+                   model_call_coverage='complete', tool_call_coverage='complete')
 
 
 def verify_sum(task: Task, outcome: Outcome) -> bool:

@@ -24,6 +24,8 @@ python -m unittest discover -s tests -v
 ```
 The runtime benchmark uses scripted model behavior, not a Bash or real-model benchmark. No paid inference needed. CI is manual by default for cost control; verify local tests before merging.
 
+Call metrics distinguish observed spans from totals. A trace can declare `model_call_coverage` and `tool_call_coverage` independently as `complete`, `partial`, or `unknown` (default for older records). Declare `complete` only when one span is captured for every call at the measured boundary. That is the only case where no observed calls means a verified zero. Matched comparisons include per-kind coverage counts and suppress comparison-based call recommendations unless both cohorts are complete for that kind. Offline imports default to unknown: a complete export does not prove complete instrumentation. Reference runtime counts apply to harness calls, not retries internal to providers or tools.
+
 ## Modules
 | Python module | Responsibility |
 | --- | --- |

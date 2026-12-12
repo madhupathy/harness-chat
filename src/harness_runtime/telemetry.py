@@ -81,5 +81,6 @@ def execute_profiled(harness: Harness, task: str, checkpoint: Checkpoint,
                  identity.variant, identity.environment, identity.verifier, end,
                  error is None and verdict.success, verdict.policy_violations,
                  measurement.input_tokens, measurement.output_tokens, None, cost_usd,
-                 measurement.spans)
+                 measurement.spans,
+                 model_call_coverage='complete', tool_call_coverage='complete')
     return ProfiledExecution(result, record, error)

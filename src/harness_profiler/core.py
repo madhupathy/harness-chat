@@ -5,6 +5,9 @@ from pathlib import Path
 from statistics import median
 import json, math
 
+CALL_KINDS = ('model', 'tool')
+COVERAGE = ('complete', 'partial', 'unknown')
+
 KINDS = {'model','tool','context','queue','policy','checkpoint','orchestrator','eval','other'}
 @dataclass(frozen=True)
 class Span:
@@ -34,6 +37,8 @@ class Run:
     cost_usd: float | None = None
     spans: list[Span] = field(default_factory=list)
     schema_version: int = 1
+    model_call_coverage: str = 'unknown'
+    tool_call_coverage: str = 'unknown'
     def __post_init__(self):
         if self.schema_version != 1 or not all(isinstance(x,str) and x for x in (self.run_id,self.task,self.model,self.variant,self.environment,self.verifier)):
             raise ValueError('invalid identity/schema')
@@ -44,6 +49,8 @@ class Run:
             if x is not None and (type(x) is not int or x<0): raise ValueError('invalid token count')
         if self.cached_tokens is not None and (self.input_tokens is None or self.cached_tokens>self.input_tokens): raise ValueError('cached tokens must be subset of input')
         if self.cost_usd is not None and (not math.isfinite(self.cost_usd) or self.cost_usd<0): raise ValueError('invalid cost')
+        if any(c not in COVERAGE for c in (self.model_call_coverage, self.tool_call_coverage)):
+            raise ValueError('invalid call coverage')
         if any(s.end_ms>self.wall_ms for s in self.spans): raise ValueError('span outside run')
     @property
     def key(self): return self.task,self.trial,self.model,self.environment,self.verifier
@@ -77,7 +84,7 @@ def union_ms(intervals):
 def profile(r):
     groups=defaultdict(list)
     for s in r.spans: groups[s.kind].append((s.start_ms,s.end_ms))
-    return {'run_id':r.run_id,'wall_ms':r.wall_ms,'tokens':r.tokens,'model_calls':len(groups.get('model', [])),'tool_calls':len(groups.get('tool', [])), 'active_ms':{k:union_ms(v) for k,v in groups.items()}, 'unattributed_ms':r.wall_ms-union_ms([(s.start_ms,s.end_ms) for s in r.spans])}
+    return {'run_id':r.run_id,'wall_ms':r.wall_ms,'tokens':r.tokens,'model_calls':len(groups.get('model', [])),'tool_calls':len(groups.get('tool', [])), 'call_coverage':{k:getattr(r, f'{k}_call_coverage') for k in CALL_KINDS}, 'active_ms':{k:union_ms(v) for k,v in groups.items()}, 'unattributed_ms':r.wall_ms-union_ms([(s.start_ms,s.end_ms) for s in r.spans])}
 
 def percentile(values,p):
     return sorted(values)[max(0,math.ceil(len(values)*p)-1)] if values else None
@@ -87,7 +94,19 @@ def summarize(runs):
     def per_success(fn):
         vals=[fn(r) for r in runs]
         return sum(vals)/accepted if accepted and all(v is not None for v in vals) else None
-    return {'runs':n,'success_rate':accepted/n if n else None,'violations':sum(r.policy_violations for r in runs),'p50_ms':median([r.wall_ms for r in runs]) if n else None,'p95_ms':percentile([r.wall_ms for r in runs],.95),'tokens_per_success':per_success(lambda r:r.tokens),'cost_per_success':per_success(lambda r:r.cost_usd),'mean_model_calls':sum(profile(r)['model_calls'] for r in runs)/n if n else None,'mean_tool_calls':sum(profile(r)['tool_calls'] for r in runs)/n if n else None}
+    metrics = {'runs':n,'success_rate':accepted/n if n else None,'violations':sum(r.policy_violations for r in runs),'p50_ms':median([r.wall_ms for r in runs]) if n else None,'p95_ms':percentile([r.wall_ms for r in runs],.95),'tokens_per_success':per_success(lambda r:r.tokens),'cost_per_success':per_success(lambda r:r.cost_usd)}
+
+
+    profiles = [profile(r) for r in runs]
+    metrics['call_coverage'] = {}
+    for kind in CALL_KINDS:
+        observed = sum(p[f'{kind}_calls'] for p in profiles)
+        counts = {status: sum(p['call_coverage'][kind] == status for p in profiles)
+                  for status in COVERAGE}
+        metrics['call_coverage'][kind] = counts
+        metrics[f'mean_observed_{kind}_calls'] = observed / n if n else None
+        metrics[f'mean_{kind}_calls'] = observed / n if n and counts['complete'] == n else None
+    return metrics
 
 def compare(runs, baseline, candidate, min_pairs=10):
     if baseline==candidate or min_pairs<1: raise ValueError('distinct variants and positive min_pairs required')
@@ -104,13 +123,19 @@ def compare(runs, baseline, candidate, min_pairs=10):
     lost=sum(x.accepted and not y.accepted for x,y in zip(br,cr))
     all_candidate_violations=sum(r.policy_violations for r in c.values())
     gate='blocked' if all_candidate_violations or lost else ('insufficient_evidence' if len(keys)<min_pairs or b.keys()!=c.keys() or not any(r.accepted for r in br) else 'screen_pass')
-    return {'baseline':baseline,'candidate':candidate,'matched_pairs':len(keys),'unmatched_baseline':len(b)-len(keys),'unmatched_candidate':len(c)-len(keys),'baseline_metrics':bs,'candidate_metrics':cs,'lost_successes':lost,'all_candidate_violations':all_candidate_violations,'gate':gate,'token_reduction':reduction('tokens_per_success'),'cost_reduction':reduction('cost_per_success'),'p50_reduction':reduction('p50_ms'),'warning':'Descriptive paired screen only; no statistical non-inferiority claim or deployment approval.'}
+    call_warnings = {
+        kind: f'{kind.capitalize()} call totals are unavailable: both matched cohorts must have complete coverage.'
+        for kind in CALL_KINDS
+        if keys and (bs[f'mean_{kind}_calls'] is None or cs[f'mean_{kind}_calls'] is None)
+    }
+    return {'call_coverage_warnings':call_warnings,'baseline':baseline,'candidate':candidate,'matched_pairs':len(keys),'unmatched_baseline':len(b)-len(keys),'unmatched_candidate':len(c)-len(keys),'baseline_metrics':bs,'candidate_metrics':cs,'lost_successes':lost,'all_candidate_violations':all_candidate_violations,'gate':gate,'token_reduction':reduction('tokens_per_success'),'cost_reduction':reduction('cost_per_success'),'p50_reduction':reduction('p50_ms'),'warning':'Descriptive paired screen only; no statistical non-inferiority claim or deployment approval.'}
 
 def recommendations(result):
     out=[]; b=result['baseline_metrics']; c=result['candidate_metrics']
     if result['gate']!='screen_pass': out.append('Do not promote: investigate lost successes, policy violations or insufficient paired evidence.')
-    if b['mean_tool_calls'] is not None and b['mean_tool_calls']>=4: out.append('Experiment: batch compatible read-only calls, use a sandboxed Bash or typed code-mode variant; keep scoped privileged tools.')
-    if b['mean_model_calls'] is not None and b['mean_model_calls']>=4: out.append('Experiment: reduce repeated planning turns; compare lazy skills and a shorter prompt.')
+    out.extend(result.get('call_coverage_warnings', {}).values())
+    if c['mean_tool_calls'] is not None and b['mean_tool_calls'] is not None and b['mean_tool_calls']>=4: out.append('Experiment: batch compatible read-only calls, use a sandboxed Bash or typed code-mode variant; keep scoped privileged tools.')
+    if c['mean_model_calls'] is not None and b['mean_model_calls'] is not None and b['mean_model_calls']>=4: out.append('Experiment: reduce repeated planning turns; compare lazy skills and a shorter prompt.')
     if result['token_reduction'] is not None and result['token_reduction']>0: out.append('Candidate used fewer tokens per verified success; repeat on held-out tasks and report uncertainty.')
     if not out: out.append('No strong hypothesis from these aggregate metrics. Inspect phase timings and collect more evidence.')
     return out

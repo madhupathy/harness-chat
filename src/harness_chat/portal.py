@@ -51,7 +51,7 @@ def demo():
             spans=[];t=0
             for k,v in durations:
                 spans.append(Span(k,t,t+v+i,k));t+=v+i
-            rows.append(Run(f'demo-{i}-{variant}',f'task-{i}',0,'synthetic-model',variant,'fixture-v1','fixture-verifier',t+10,True,0,1200 if b else 700,200,0,.014 if b else .009,spans))
+            rows.append(Run(f'demo-{i}-{variant}',f'task-{i}',0,'synthetic-model',variant,'fixture-v1','fixture-verifier',t+10,True,0,1200 if b else 700,200,0,.014 if b else .009,spans,model_call_coverage='complete',tool_call_coverage='complete'))
     return rows
 
 def heatmap(rows,variants):
@@ -121,6 +121,13 @@ def analyze(data,allow_upload=False):
     summary=summarize(base_rows)
     # No speculative savings: report measured differences only for matched candidates.
     answer='Baseline diagnostic only. A matched candidate is required to measure improvement.' if not c else 'Matched comparison: '+str(comparison['matched_pairs'])+' pairs. Gate: '+comparison['gate']+'. This is a descriptive screen, not release approval.'
+    if comparison and comparison['call_coverage_warnings']:
+        kinds = ' and '.join(comparison['call_coverage_warnings'])
+        answer += f' Cannot compare total {kinds} calls: coverage is incomplete or unknown.'
+    if not comparison and summary['runs']:
+        kinds = ' and '.join(k for k in summary['call_coverage'] if summary[f'mean_{k}_calls'] is None)
+        if kinds:
+            answer += f' Total {kinds} call counts are unavailable.'
     if dominant:answer+=' Largest observed baseline phase: '+dominant['phase']+'. Inclusive timings and coverage do not establish causality.'
     if action in ('recommend','benchmark'):answer+=' Candidate experiments below are research-informed hypotheses, not executed optimizations.'
     return dict(origin=origin,action=action,answer=answer,variants=variants,baseline=b,candidate=c,summary=summary,comparison=comparison,chart=chart,hypotheses=hypotheses,evidence_run_ids=ids,
